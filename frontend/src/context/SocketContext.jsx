@@ -4,36 +4,38 @@ import { useAuth } from './AuthContext';
 
 const SocketContext = createContext();
 
-export const useSocketContext=()=>{
+export const useSocketContext = () => {
     return useContext(SocketContext);
-}
+};
 
-export const SocketContextProvider=({children})=>{
-    const [socket , setSocket]= useState(null);
-    const [onlineUser,setOnlineUser]=useState([]);
-    const {authUser} = useAuth();
-    useEffect(()=>{
-        if(authUser){
-            const socket = io("/",{
-                query:{
-                    userId:authUser?._id,
-                }
-            })
-            socket.on("getOnlineUsers",(users)=>{
-                setOnlineUser(users)
+export const SocketContextProvider = ({ children }) => {
+    const [socket, setSocket] = useState(null);
+    const [onlineUser, setOnlineUser] = useState([]);
+    const { authUser } = useAuth();
+
+    useEffect(() => {
+        if (authUser) {
+            const socketInstance = io('/', {
+                withCredentials: true,
             });
-            setSocket(socket);
-            return()=>socket.close();
-        }else{
-            if(socket){
-                socket.close();
-                setSocket(null); 
-            }
+            socketInstance.on('getOnlineUsers', (users) => {
+                setOnlineUser(users);
+            });
+            socketInstance.on('connect_error', (err) => {
+                console.warn('Socket connection failed:', err.message);
+            });
+            setSocket(socketInstance);
+            return () => socketInstance.close();
         }
-    },[authUser]);
-    return(
-    <SocketContext.Provider value={{socket , onlineUser}}>
-        {children}
-    </SocketContext.Provider>
-    )
-}
+        if (socket) {
+            socket.close();
+            setSocket(null);
+        }
+    }, [authUser]);
+
+    return (
+        <SocketContext.Provider value={{ socket, onlineUser }}>
+            {children}
+        </SocketContext.Provider>
+    );
+};

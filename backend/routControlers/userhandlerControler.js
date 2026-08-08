@@ -16,7 +16,7 @@ try {
                 _id:{$ne:currentUserID}
             }
         ]
-    }).select("-password").select("email")
+    }).select('-password -email');
 
     res.status(200).send(user)
 

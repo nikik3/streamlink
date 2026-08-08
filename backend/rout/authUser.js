@@ -1,12 +1,12 @@
-import express from "express"
-import { userLogOut, userLogin, userRegister } from "../routControlers/userroutControler.js";
+import express from 'express';
+import isLogin from '../middleware/isLogin.js';
+import { getMe, userLogOut, userLogin, userRegister } from '../routControlers/userroutControler.js';
 
 const router = express.Router();
 
-router.post('/register',userRegister);
+router.post('/register', userRegister);
+router.post('/login', userLogin);
+router.get('/me', isLogin, getMe);
+router.post('/logout', isLogin, userLogOut);
 
-router.post('/login',userLogin)
-
-router.post('/logout',userLogOut)
-
-export default router
+export default router;
