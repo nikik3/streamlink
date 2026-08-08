@@ -87,6 +87,9 @@ const Sidebar = ({ onSelectUser }) => {
     };
 
     const handelUserClick = (user) => {
+        if (!selectedConversation?.isRoom && selectedConversation?._id?.toString() === user._id?.toString()) {
+            return;
+        }
         onSelectUser(user);
         setSelectedConversation(user);
         setSetSelectedUserId(user._id);
@@ -94,6 +97,9 @@ const Sidebar = ({ onSelectUser }) => {
 
     const handleRoomClick = async (room) => {
         if (room.participants.some((p) => p.toString() === authUser._id.toString())) {
+            if (selectedConversation?.isRoom && selectedConversation._id?.toString() === room._id?.toString()) {
+                return;
+            }
             const roomObj = { ...room, isRoom: true };
             onSelectUser(roomObj);
             setSelectedConversation(roomObj);
